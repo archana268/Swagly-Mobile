@@ -31,16 +31,7 @@ yarn-error.*
 *.pem
 
 # local env files
-.env
-.env.*
-!.env.example
-
-# Android build files
-*.apk
-*.aab
-
-# Local configuration
-*.log
+.env*.local
 
 # typescript
 *.tsbuildinfo

@@ -1,13 +1,44 @@
 const BASE_URL = "https://swagly.in/api";
 
 export const getHomeData = async () => {
-  const response = await fetch(`${BASE_URL}/`);
+  const controller = new AbortController();
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch home data");
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, 15000);
+
+  try {
+    console.log("Fetching Swagly home API...");
+
+    const response = await fetch(`${BASE_URL}/`, {
+      signal: controller.signal,
+      headers: {
+        Accept: "application/json",
+      },
+    });
+
+    console.log("Home API status:", response.status);
+
+    if (!response.ok) {
+      throw new Error(`Home API failed with status ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    console.log("Home API response:", data);
+
+    return data;
+  } catch (error) {
+    console.error("Swagly API Error:", error);
+
+    if (error instanceof Error && error.name === "AbortError") {
+      throw new Error("Swagly API timed out after 15 seconds");
+    }
+
+    throw error;
+  } finally {
+    clearTimeout(timeout);
   }
-
-  return response.json();
 };
 
 export const getProductDetails = async (slug: string) => {
